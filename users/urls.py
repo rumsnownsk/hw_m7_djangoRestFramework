@@ -33,8 +33,9 @@ urlpatterns = [
     path("<int:pk>/", UserRetrieveUpdateDestroyAPIView.as_view(), name="detail-user"),
     path("payment/", PaymentCreateAPIView.as_view(), name="payment"),
     path(
-        "payment/<int:pk>/status/",
-        PaymentStatusAPIView.as_view(),
-        name="payment-status",
+        "payment/<int:pk>/",
+        PaymentAPIView.as_view(),
+        name="payment-retrieveOrUpdate",
     ),
+
 ]

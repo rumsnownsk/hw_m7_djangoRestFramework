@@ -1,7 +1,7 @@
 from django.utils import timezone
 
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import generics, viewsets
+from rest_framework import generics
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.generics import (
     CreateAPIView,
@@ -88,10 +88,10 @@ class PaymentCreateAPIView(CreateAPIView):
 
     def perform_create(self, serializer):
         payment = serializer.save(user=self.request.user)
-        # amount_in_dollars = convert_rub_to_dollars(payment.amount)
 
         product = create_stripe_product(payment.get_paid_object())
-        price = create_stripe_price(payment, product)
+
+        price = create_stripe_price(payment.amount, product)
 
         session_id, payment_link = create_stripe_session(price)
 
@@ -100,20 +100,19 @@ class PaymentCreateAPIView(CreateAPIView):
         payment.save()
 
 
-class PaymentStatusAPIView(APIView):
-
+class PaymentAPIView(APIView):
     def get(self, request, pk):
         payment = get_object_or_404(Payment, pk=pk, user=request.user)
 
-        if payment.status != "paid":
-            info = checkout_stripe_payment(payment.session_id)
-            if info.payment_status == "paid":
-                payment.status = "paid"
-                payment.payment_date = timezone.now()
-                payment.save()
-        return Response(
-            {
-                "payment_id": payment.pk,
-                "status": payment.status,
-            }
-        )
+        info = checkout_stripe_payment(payment.session_id, expand=True)
+
+        if info.payment_status == "paid" and payment.status != "paid":
+            payment.status = "paid"
+            payment.payment_date = timezone.now()
+            payment.save()
+        if info.payment_status == "expired" and payment.status == "pending":
+            payment.status = "canceled"
+            payment.save()
+
+        serializer = PaymentSerializer(payment, stripe_data=info)
+        return Response(serializer.data)
