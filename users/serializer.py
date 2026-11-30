@@ -9,6 +9,11 @@ from .servises import convert_rub_to_dollars
 
 
 class PaymentSerializer(ModelSerializer):
+    """Сериализатор платежей.
+
+    Принимает сумму в рублях и объект оплаты (курс или урок), конвертирует
+    сумму в доллары и возвращает данные платежа со статусами RUB/USD.
+    """
     class Meta:
         model = Payment
         fields = "__all__"
@@ -73,6 +78,11 @@ class PaymentSerializer(ModelSerializer):
 
 
 class UserShortSerializer(ModelSerializer):
+    """Краткая карточка пользователя с его курсами и уроками.
+
+    Используется в списках и вложенных представлениях, где не нужны лишние поля.
+    """
+
     lessons = LessonShortSerializer(many=True, read_only=True)
     courses = CourseShortSerializer(many=True, read_only=True)
 
@@ -83,6 +93,11 @@ class UserShortSerializer(ModelSerializer):
 
 
 class UserSerializer(ModelSerializer):
+    """Полные данные пользователя с вычисляемым признаком модератора.
+
+    Пароль принимается только на запись (write_only) и хешируется через create_user.
+    """
+    
     is_moder = serializers.SerializerMethodField()
     lessons = LessonShortSerializer(many=True, read_only=True)
     courses = CourseShortSerializer(many=True, read_only=True)

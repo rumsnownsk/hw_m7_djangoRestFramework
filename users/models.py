@@ -144,6 +144,21 @@ class Payment(models.Model):
         verbose_name="Статус",
     )
 
+    stripe_product_id = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True,
+        help_text="Идентификатор продукта в Stripe (prod_...)",
+    )
+
+    stripe_price_id = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True,
+        verbose_name="ID цены на Stripe",
+        help_text="Идентификатор цены в Stripe (price_...)",
+    )
+
     def get_paid_object(self):
         return self.paid_course or self.paid_lesson
 
