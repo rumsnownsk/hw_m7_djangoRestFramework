@@ -60,7 +60,8 @@ class UserCreateAPIView(CreateAPIView):
 
 class UserListAPIView(ListAPIView):
     serializer_class = UserSerializer
-    queryset = User.objects.all()
+    # queryset = User.objects.all()
+    queryset = User.objects.all().prefetch_related("subscriptions__course__owner")
 
     @swagger_auto_schema(
         operation_summary="Список пользователей",

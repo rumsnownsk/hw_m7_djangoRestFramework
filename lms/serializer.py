@@ -1,7 +1,8 @@
 from rest_framework.fields import URLField
 from rest_framework.serializers import ModelSerializer, SerializerMethodField, CharField
 
-from .models import Course, Lesson
+from .models import Course, Lesson, Subscription
+from .serializer_short import CourseShortSerializer, LessonShortSerializer
 from .validators import validate_forbidden_words, vld_video_url
 
 
@@ -34,16 +35,6 @@ class LessonSerializer(ModelSerializer):
         }
 
 
-class LessonShortSerializer(ModelSerializer):
-    class Meta:
-        model = Lesson
-        fields = ("id", "title", "description", "video_url")
-
-
-# class LessonShortSerializer(ModelSerializer):
-#     class Meta:
-#         model = Lesson
-#         fields = ["id", "title", "description"]
 
 
 class CourseSerializer(ModelSerializer):
@@ -71,7 +62,19 @@ class CourseSerializer(ModelSerializer):
         return obj.subscriptions.filter(user=user).exists()
 
 
-class CourseShortSerializer(ModelSerializer):
+class SubscriptionSerializer(ModelSerializer):
+    """Подписка пользователя с краткой карточкой курса."""
+    course = CourseShortSerializer(read_only=True)
+
     class Meta:
-        model = Course
-        fields = ["id", "title", "description"]
+        model = Subscription
+        fields = (
+            # 'id',
+            'course',
+            # 'created_at',
+            # 'updated_at'
+        )
+
+
+
+

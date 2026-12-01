@@ -3,7 +3,8 @@ from rest_framework.exceptions import APIException
 from rest_framework.serializers import ModelSerializer
 from datetime import datetime, timezone
 
-from lms.serializer import LessonShortSerializer, CourseShortSerializer
+from lms.serializer import LessonShortSerializer, SubscriptionSerializer
+from lms.serializer_short import CourseShortSerializer
 from .models import Payment, User
 from .servises import convert_rub_to_dollars
 
@@ -14,11 +15,12 @@ class PaymentSerializer(ModelSerializer):
     Принимает сумму в рублях и объект оплаты (курс или урок), конвертирует
     сумму в доллары и возвращает данные платежа со статусами RUB/USD.
     """
+
     class Meta:
         model = Payment
         fields = "__all__"
         read_only_fields = ["status", "session_id", "link"]
-        
+
     def __init__(self, *args, stripe_data=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.stripe_data = stripe_data
@@ -94,27 +96,26 @@ class UserShortSerializer(ModelSerializer):
 
 class UserSerializer(ModelSerializer):
     """Полные данные пользователя с вычисляемым признаком модератора.
-
     Пароль принимается только на запись (write_only) и хешируется через create_user.
     """
-    
-    is_moder = serializers.SerializerMethodField()
-    lessons = LessonShortSerializer(many=True, read_only=True)
-    courses = CourseShortSerializer(many=True, read_only=True)
+
+    # is_moder = serializers.SerializerMethodField()
+    # lessons = LessonShortSerializer(many=True, read_only=True)
+    # courses = CourseShortSerializer(many=True, read_only=True)
+    # subscriptions = SubscriptionSerializer(many=True, read_only=True)
+    subscriptions = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         # password включаем в fields, а exclude убираем совсем
         fields = [
-            "id",
-            "email",
-            "password",
-            "phone",
+            "id", "email", "password", "phone",
             "city",
             "avatar",
-            "is_moder",
-            "lessons",
-            "courses",
+            # "is_moder",
+            # "lessons",
+            # "courses",
+            "subscriptions"
         ]
         extra_kwargs = {"password": {"write_only": True}}
 
@@ -125,7 +126,9 @@ class UserSerializer(ModelSerializer):
         return None
 
     def create(self, validated_data):
-        # print("VALIDATED_DATA:", validated_data)  # смотри в консоль сервера или shell
         user = User.objects.create_user(**validated_data)
-        # print("SAVED PASSWORD:", user.password)  # хеш или пустота?
         return user
+
+    def get_subscriptions(self, obj):
+        courses = [sub.course for sub in obj.subscriptions.all()]
+        return CourseShortSerializer(courses, many=True).data

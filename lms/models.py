@@ -113,6 +113,7 @@ class Subscription(models.Model):
         verbose_name="курс",
     )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="дата подписки")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата изменения")
 
     class Meta:
         verbose_name = "подписка"

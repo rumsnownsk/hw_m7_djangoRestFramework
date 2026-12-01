@@ -15,6 +15,7 @@ from users.permissions import IsModer, IsOwner, NotModer
 
 from .models import Course, Lesson, Subscription
 from .paginations import CustomPagination
+from .tasks import print_hell
 
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
@@ -114,11 +115,15 @@ class SubscriptionToggleAPIView(APIView):
 
         subscription = Subscription.objects.filter(user=user, course=course)
 
+        print_hell.delay()
+
         if subscription.exists():
             subscription.delete()
-            message = "Подписка удалена"
+            is_subscribe = False
         else:
-            Subscription.objects.create(user=user, course_id=pk)
-            message = "Подписка добавлена"
-
-        return Response({"message": message})
+            Subscription.objects.create(user=user, course=course)
+            is_subscribe = True
+        return Response({
+            "is_subscribe": is_subscribe,
+            "course": CourseShortSerializer(course).data
+        })
