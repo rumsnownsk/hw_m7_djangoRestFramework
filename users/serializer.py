@@ -1,12 +1,14 @@
 from rest_framework import serializers
 from rest_framework.exceptions import APIException
 from rest_framework.serializers import ModelSerializer
-from datetime import datetime, timezone
+from datetime import datetime
+from django.utils import timezone
 
 from lms.serializer import LessonShortSerializer, SubscriptionSerializer
 from lms.serializer_short import CourseShortSerializer
 from .models import Payment, User
 from .servises import convert_rub_to_dollars
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 
 class PaymentSerializer(ModelSerializer):
@@ -132,3 +134,12 @@ class UserSerializer(ModelSerializer):
     def get_subscriptions(self, obj):
         courses = [sub.course for sub in obj.subscriptions.all()]
         return CourseShortSerializer(courses, many=True).data
+
+
+
+class LoginSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        data = super().validate(attrs)  # проверили логин/пароль — всё ок
+        self.user.last_login = timezone.now()
+        self.user.save(update_fields=["last_login"])
+        return data

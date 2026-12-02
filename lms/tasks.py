@@ -13,6 +13,7 @@ from lms.models import Course, Subscription
 
 @shared_task
 def send_course_update_notification(course_id):
+    """ Отправляет сообщение подписчикам об обновлении курса. """
     course = Course.objects.get(pk=course_id)
 
     delta = timezone.now() - course.updated_at

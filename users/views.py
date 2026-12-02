@@ -16,7 +16,7 @@ from rest_framework.views import APIView
 
 from users.models import Payment, User
 from users.permissions import IsCurrentUser
-from users.serializer import PaymentSerializer, UserSerializer, UserShortSerializer
+from users.serializer import PaymentSerializer, UserSerializer, UserShortSerializer, LoginSerializer
 from users.servises import (
     create_stripe_price,
     create_stripe_session,
@@ -24,6 +24,7 @@ from users.servises import (
     checkout_stripe_payment,
 )
 from rest_framework.response import Response
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 
 class UserCreateAPIView(CreateAPIView):
@@ -309,3 +310,7 @@ class PaymentAPIView(APIView):
 
         serializer = PaymentSerializer(payment, stripe_data=info)
         return Response(serializer.data)
+
+
+class LoginView(TokenObtainPairView):
+    serializer_class = LoginSerializer

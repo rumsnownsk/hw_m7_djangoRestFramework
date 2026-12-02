@@ -1,7 +1,5 @@
 # views.py
-from datetime import timedelta
 
-from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from django.shortcuts import get_object_or_404
@@ -13,13 +11,13 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from config.settings import CELERY_UPDATE_DELAY
 from lms.serializer import *
 from users.permissions import IsModer, IsOwner, NotModer
+from users.serializer import LoginSerializer
 
 from .models import Course, Lesson, Subscription
 from .paginations import CustomPagination
-from .tasks import send_course_update_notification
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
@@ -129,3 +127,6 @@ class SubscriptionToggleAPIView(APIView):
             "is_subscribe": is_subscribe,
             "course": CourseShortSerializer(course).data
         })
+
+class LoginView(TokenObtainPairView):
+    serializer_class = LoginSerializer

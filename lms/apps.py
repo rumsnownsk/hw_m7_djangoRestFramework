@@ -7,3 +7,5 @@ class LmsConfig(AppConfig):
 
     def ready(self):  # ← Django вызывает это при старте
         import lms.signals  # noqa: F401  ← файл загружается, декораторы срабатывают
+
+
