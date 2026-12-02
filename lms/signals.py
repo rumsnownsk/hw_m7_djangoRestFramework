@@ -14,7 +14,8 @@ def touch_course_on_lesson_change(sender, instance, **kwargs):
 
 @receiver(post_save, sender=Course)
 def enqueue_course_update(sender, instance, created, **kwargs):
-    if created: return
+    if created:
+        return
     send_course_update_notification.apply_async(
         args=[instance.pk],
         countdown=CELERY_UPDATE_DELAY,

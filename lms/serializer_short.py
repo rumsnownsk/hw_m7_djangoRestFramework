@@ -6,13 +6,16 @@ from users.serializer_short import UserIdNameSerializer
 
 class CourseShortSerializer(ModelSerializer):
     owner = UserIdNameSerializer(read_only=True)
+
     class Meta:
         model = Course
         fields = [
             "id",
             "title",
             # "description",
-            "owner"]
+            "owner",
+        ]
+
 
 class LessonShortSerializer(ModelSerializer):
     class Meta:

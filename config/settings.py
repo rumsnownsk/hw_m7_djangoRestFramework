@@ -176,16 +176,14 @@ SIMPLE_JWT = {
 STRIPE_API_KEY = os.getenv("STRIPE_API_KEY")
 
 LOGGING = {
-    "version": 1,                      # обязательный ключ, всегда 1
-    "disable_existing_loggers": False, # не глушим логи сторонних приложений
-
+    "version": 1,  # обязательный ключ, всегда 1
+    "disable_existing_loggers": False,  # не глушим логи сторонних приложений
     "formatters": {
         "verbose": {
             "format": "{asctime} [{levelname}] {name}: {message}",
             "style": "{",
         },
     },
-
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
@@ -194,18 +192,16 @@ LOGGING = {
         "file": {
             "class": "logging.handlers.RotatingFileHandler",
             "filename": BASE_DIR / "logs" / "app.log",
-            "maxBytes": 1024 * 1024 * 5,   # 5 МБ на файл
-            "backupCount": 5,              # хранить 5 старых файлов
+            "maxBytes": 1024 * 1024 * 5,  # 5 МБ на файл
+            "backupCount": 5,  # хранить 5 старых файлов
             "formatter": "verbose",
             "encoding": "utf-8",
         },
     },
-
     "root": {
         "handlers": ["console"],
         "level": "WARNING",
     },
-
     "loggers": {
         # логгер именно твоего приложения
         "users": {
@@ -225,7 +221,7 @@ CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": "redis://127.0.0.1:6379/1",
-        "TIMEOUT": 60 * 30,   # 30 минут — дефолт для всех записей
+        "TIMEOUT": 60 * 30,  # 30 минут — дефолт для всех записей
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
         },
@@ -248,5 +244,3 @@ CELERY_BEAT_SCHEDULE = {
         # "schedule": crontab(hour=0, minute=0),  # каждый день в полночь
     },
 }
-
-

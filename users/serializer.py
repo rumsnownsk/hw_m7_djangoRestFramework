@@ -57,20 +57,24 @@ class PaymentSerializer(ModelSerializer):
         rep = super().to_representation(instance)
         rep["amount"] = {
             "RUB": round(amount_rub / 100, 2) if amount_rub is not None else None,
-            "USD": round(instance.amount / 100, 2)
+            "USD": round(instance.amount / 100, 2),
         }
 
         if self.stripe_data is not None:
             rep["stripe"] = {
                 "session_id": self.stripe_data.id,
                 "payment_status": self.stripe_data.payment_status,
-                "amount_total": round(self.stripe_data.amount_total / 100, 2),  # центы → доллары
+                "amount_total": round(
+                    self.stripe_data.amount_total / 100, 2
+                ),  # центы → доллары
                 "currency": self.stripe_data.currency,
                 "created": datetime.fromtimestamp(
                     self.stripe_data.created,
                 ),
             }
-            line_items = self.stripe_data.line_items.data if self.stripe_data.line_items else []
+            line_items = (
+                self.stripe_data.line_items.data if self.stripe_data.line_items else []
+            )
             rep["stripe"]["items"] = [
                 {
                     "name": item.description,
@@ -111,13 +115,16 @@ class UserSerializer(ModelSerializer):
         model = User
         # password включаем в fields, а exclude убираем совсем
         fields = [
-            "id", "email", "password", "phone",
+            "id",
+            "email",
+            "password",
+            "phone",
             "city",
             "avatar",
             # "is_moder",
             # "lessons",
             # "courses",
-            "subscriptions"
+            "subscriptions",
         ]
         extra_kwargs = {"password": {"write_only": True}}
 
@@ -134,7 +141,6 @@ class UserSerializer(ModelSerializer):
     def get_subscriptions(self, obj):
         courses = [sub.course for sub in obj.subscriptions.all()]
         return CourseShortSerializer(courses, many=True).data
-
 
 
 class LoginSerializer(TokenObtainPairSerializer):

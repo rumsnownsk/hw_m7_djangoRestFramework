@@ -35,8 +35,6 @@ class LessonSerializer(ModelSerializer):
         }
 
 
-
-
 class CourseSerializer(ModelSerializer):
     """Вывод Курсов"""
 
@@ -64,17 +62,14 @@ class CourseSerializer(ModelSerializer):
 
 class SubscriptionSerializer(ModelSerializer):
     """Подписка пользователя с краткой карточкой курса."""
+
     course = CourseShortSerializer(read_only=True)
 
     class Meta:
         model = Subscription
         fields = (
             # 'id',
-            'course',
+            "course",
             # 'created_at',
             # 'updated_at'
         )
-
-
-
-

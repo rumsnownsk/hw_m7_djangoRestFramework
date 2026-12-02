@@ -123,10 +123,10 @@ class SubscriptionToggleAPIView(APIView):
         else:
             Subscription.objects.create(user=user, course=course)
             is_subscribe = True
-        return Response({
-            "is_subscribe": is_subscribe,
-            "course": CourseShortSerializer(course).data
-        })
+        return Response(
+            {"is_subscribe": is_subscribe, "course": CourseShortSerializer(course).data}
+        )
+
 
 class LoginView(TokenObtainPairView):
     serializer_class = LoginSerializer
