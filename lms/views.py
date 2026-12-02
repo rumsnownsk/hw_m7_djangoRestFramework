@@ -1,4 +1,7 @@
 # views.py
+from datetime import timedelta
+
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
 from django.shortcuts import get_object_or_404
@@ -10,12 +13,13 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.settings import CELERY_UPDATE_DELAY
 from lms.serializer import *
 from users.permissions import IsModer, IsOwner, NotModer
 
 from .models import Course, Lesson, Subscription
 from .paginations import CustomPagination
-from .tasks import print_hell
+from .tasks import send_course_update_notification
 
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
@@ -114,8 +118,6 @@ class SubscriptionToggleAPIView(APIView):
         course = get_object_or_404(Course, pk=pk)
 
         subscription = Subscription.objects.filter(user=user, course=course)
-
-        print_hell.delay()
 
         if subscription.exists():
             subscription.delete()
