@@ -1,11 +1,14 @@
 from rest_framework import serializers
 from rest_framework.exceptions import APIException
 from rest_framework.serializers import ModelSerializer
-from datetime import datetime, timezone
+from datetime import datetime
+from django.utils import timezone
 
-from lms.serializer import LessonShortSerializer, CourseShortSerializer
+from lms.serializer import LessonShortSerializer, SubscriptionSerializer
+from lms.serializer_short import CourseShortSerializer
 from .models import Payment, User
 from .servises import convert_rub_to_dollars
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 
 class PaymentSerializer(ModelSerializer):
@@ -14,11 +17,12 @@ class PaymentSerializer(ModelSerializer):
     Принимает сумму в рублях и объект оплаты (курс или урок), конвертирует
     сумму в доллары и возвращает данные платежа со статусами RUB/USD.
     """
+
     class Meta:
         model = Payment
         fields = "__all__"
         read_only_fields = ["status", "session_id", "link"]
-        
+
     def __init__(self, *args, stripe_data=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.stripe_data = stripe_data
@@ -53,20 +57,24 @@ class PaymentSerializer(ModelSerializer):
         rep = super().to_representation(instance)
         rep["amount"] = {
             "RUB": round(amount_rub / 100, 2) if amount_rub is not None else None,
-            "USD": round(instance.amount / 100, 2)
+            "USD": round(instance.amount / 100, 2),
         }
 
         if self.stripe_data is not None:
             rep["stripe"] = {
                 "session_id": self.stripe_data.id,
                 "payment_status": self.stripe_data.payment_status,
-                "amount_total": round(self.stripe_data.amount_total / 100, 2),  # центы → доллары
+                "amount_total": round(
+                    self.stripe_data.amount_total / 100, 2
+                ),  # центы → доллары
                 "currency": self.stripe_data.currency,
                 "created": datetime.fromtimestamp(
                     self.stripe_data.created,
                 ),
             }
-            line_items = self.stripe_data.line_items.data if self.stripe_data.line_items else []
+            line_items = (
+                self.stripe_data.line_items.data if self.stripe_data.line_items else []
+            )
             rep["stripe"]["items"] = [
                 {
                     "name": item.description,
@@ -94,13 +102,14 @@ class UserShortSerializer(ModelSerializer):
 
 class UserSerializer(ModelSerializer):
     """Полные данные пользователя с вычисляемым признаком модератора.
-
     Пароль принимается только на запись (write_only) и хешируется через create_user.
     """
-    
-    is_moder = serializers.SerializerMethodField()
-    lessons = LessonShortSerializer(many=True, read_only=True)
-    courses = CourseShortSerializer(many=True, read_only=True)
+
+    # is_moder = serializers.SerializerMethodField()
+    # lessons = LessonShortSerializer(many=True, read_only=True)
+    # courses = CourseShortSerializer(many=True, read_only=True)
+    # subscriptions = SubscriptionSerializer(many=True, read_only=True)
+    subscriptions = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -112,9 +121,10 @@ class UserSerializer(ModelSerializer):
             "phone",
             "city",
             "avatar",
-            "is_moder",
-            "lessons",
-            "courses",
+            # "is_moder",
+            # "lessons",
+            # "courses",
+            "subscriptions",
         ]
         extra_kwargs = {"password": {"write_only": True}}
 
@@ -125,7 +135,17 @@ class UserSerializer(ModelSerializer):
         return None
 
     def create(self, validated_data):
-        # print("VALIDATED_DATA:", validated_data)  # смотри в консоль сервера или shell
         user = User.objects.create_user(**validated_data)
-        # print("SAVED PASSWORD:", user.password)  # хеш или пустота?
         return user
+
+    def get_subscriptions(self, obj):
+        courses = [sub.course for sub in obj.subscriptions.all()]
+        return CourseShortSerializer(courses, many=True).data
+
+
+class LoginSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        data = super().validate(attrs)  # проверили логин/пароль — всё ок
+        self.user.last_login = timezone.now()
+        self.user.save(update_fields=["last_login"])
+        return data

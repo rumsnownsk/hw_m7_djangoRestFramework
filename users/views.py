@@ -16,7 +16,12 @@ from rest_framework.views import APIView
 
 from users.models import Payment, User
 from users.permissions import IsCurrentUser
-from users.serializer import PaymentSerializer, UserSerializer, UserShortSerializer
+from users.serializer import (
+    PaymentSerializer,
+    UserSerializer,
+    UserShortSerializer,
+    LoginSerializer,
+)
 from users.servises import (
     create_stripe_price,
     create_stripe_session,
@@ -24,6 +29,7 @@ from users.servises import (
     checkout_stripe_payment,
 )
 from rest_framework.response import Response
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 
 class UserCreateAPIView(CreateAPIView):
@@ -49,7 +55,11 @@ class UserCreateAPIView(CreateAPIView):
             201: openapi.Response("Пользователь создан", UserSerializer),
             400: openapi.Response(
                 "Ошибка валидации",
-                examples={"application/json": {"email": ["Уже существует пользователь с такой почтой."]}},
+                examples={
+                    "application/json": {
+                        "email": ["Уже существует пользователь с такой почтой."]
+                    }
+                },
             ),
         },
         tags=["Пользователи"],
@@ -60,7 +70,8 @@ class UserCreateAPIView(CreateAPIView):
 
 class UserListAPIView(ListAPIView):
     serializer_class = UserSerializer
-    queryset = User.objects.all()
+    # queryset = User.objects.all()
+    queryset = User.objects.all().prefetch_related("subscriptions__course__owner")
 
     @swagger_auto_schema(
         operation_summary="Список пользователей",
@@ -80,6 +91,7 @@ class UserListAPIView(ListAPIView):
 
 class UserCurrentAPIView(RetrieveAPIView):
     """Профиль текущего пользователя (по токену, без pk в URL)."""
+
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
     queryset = User.objects.all()
@@ -232,20 +244,26 @@ class PaymentCreateAPIView(CreateAPIView):
     @swagger_auto_schema(
         operation_summary="Создать платёж",
         operation_description=(
-                "Принимает сумму в рублях и объект оплаты (курс или урок). "
-                "Возвращает платёж со статусом `pending` и ссылкой на оплату в Stripe."
+            "Принимает сумму в рублях и объект оплаты (курс или урок). "
+            "Возвращает платёж со статусом `pending` и ссылкой на оплату в Stripe."
         ),
         responses={
             201: openapi.Response("Платёж создан", PaymentSerializer),
             400: openapi.Response(
                 "Ошибка валидации",
-                examples={"application/json": {
-                    "non_field_errors": ["Оплатить можно либо курс, либо урок — не оба сразу."]
-                }},
+                examples={
+                    "application/json": {
+                        "non_field_errors": [
+                            "Оплатить можно либо курс, либо урок — не оба сразу."
+                        ]
+                    }
+                },
             ),
             500: openapi.Response(
                 "Сервис оплаты недоступен",
-                examples={"application/json": {"detail": "Не удалось создать сессию оплаты."}},
+                examples={
+                    "application/json": {"detail": "Не удалось создать сессию оплаты."}
+                },
             ),
         },
         tags=["Платежи"],
@@ -288,7 +306,9 @@ class PaymentAPIView(APIView):
             """,
         responses={
             200: openapi.Response("Текущий статус платежа", PaymentSerializer),
-            404: openapi.Response("Платёж не найден или принадлежит другому пользователю"),
+            404: openapi.Response(
+                "Платёж не найден или принадлежит другому пользователю"
+            ),
             500: openapi.Response("Сервис оплаты недоступен"),
         },
         tags=["Платежи"],
@@ -308,3 +328,7 @@ class PaymentAPIView(APIView):
 
         serializer = PaymentSerializer(payment, stripe_data=info)
         return Response(serializer.data)
+
+
+class LoginView(TokenObtainPairView):
+    serializer_class = LoginSerializer

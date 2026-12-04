@@ -67,6 +67,9 @@ class User(AbstractUser):
         verbose_name = "Пользователь"
         verbose_name_plural = "Пользователи"
         ordering = ["email"]
+        indexes = [
+            models.Index(fields=['last_login']),
+        ]
 
     def __str__(self):
         return f"Пользователь #{self.email}"

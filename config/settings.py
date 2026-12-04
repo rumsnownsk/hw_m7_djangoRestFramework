@@ -14,6 +14,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -175,16 +176,14 @@ SIMPLE_JWT = {
 STRIPE_API_KEY = os.getenv("STRIPE_API_KEY")
 
 LOGGING = {
-    "version": 1,                      # обязательный ключ, всегда 1
-    "disable_existing_loggers": False, # не глушим логи сторонних приложений
-
+    "version": 1,  # обязательный ключ, всегда 1
+    "disable_existing_loggers": False,  # не глушим логи сторонних приложений
     "formatters": {
         "verbose": {
             "format": "{asctime} [{levelname}] {name}: {message}",
             "style": "{",
         },
     },
-
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
@@ -193,18 +192,16 @@ LOGGING = {
         "file": {
             "class": "logging.handlers.RotatingFileHandler",
             "filename": BASE_DIR / "logs" / "app.log",
-            "maxBytes": 1024 * 1024 * 5,   # 5 МБ на файл
-            "backupCount": 5,              # хранить 5 старых файлов
+            "maxBytes": 1024 * 1024 * 5,  # 5 МБ на файл
+            "backupCount": 5,  # хранить 5 старых файлов
             "formatter": "verbose",
             "encoding": "utf-8",
         },
     },
-
     "root": {
         "handlers": ["console"],
         "level": "WARNING",
     },
-
     "loggers": {
         # логгер именно твоего приложения
         "users": {
@@ -219,14 +216,35 @@ LOGGING = {
         },
     },
 }
+REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+REDIS_PORT = os.getenv("REDIS_PORT", "6379")
+REDIS_DB_CELERY = os.getenv("REDIS_DB_CELERY", "0")      # база для очереди
+REDIS_DB_RESULTS = os.getenv("REDIS_DB_RESULTS", "1")    # база для результатов
+REDIS_DB_CACHE = os.getenv("REDIS_DB_CACHE", "2")    # база для кэша
 
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": "redis://127.0.0.1:6379/1",
-        "TIMEOUT": 60 * 30,   # 30 минут — дефолт для всех записей
+        "LOCATION": f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB_CACHE}",
+        "TIMEOUT": os.getenv("CACHE_TIMEOUT", 60 * 30),  # 30 минут — дефолт для всех записей
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
         },
     }
+}
+
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_TRACK_STARTED = True
+MAIL_SEND_INTERVAL = int(os.getenv("MAIL_SEND_INTERVAL", 60 * 60 * 4)) # задержка перед отправкой, сек
+MAIL_SEND_TOLERANCE = 0  # запас на сдвиг между записью updated_at и стартом таймера воркера
+
+CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB_CELERY}"
+CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB_RESULTS}"
+
+CELERY_BEAT_SCHEDULE = {
+    "deactivate-inactive-users": {
+        "task": "users.tasks.deactivate_inactive_users",
+        "schedule": crontab(minute="*/1"),  # каждую минуту
+        # "schedule": crontab(hour=0, minute=0),  # каждый день в полночь
+    },
 }
