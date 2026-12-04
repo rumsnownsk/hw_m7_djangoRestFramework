@@ -1,4 +1,5 @@
 # views.py
+import logging
 
 from django.utils.decorators import method_decorator
 from django_filters.rest_framework import DjangoFilterBackend
@@ -19,6 +20,8 @@ from .models import Course, Lesson, Subscription
 from .paginations import CustomPagination
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+
+logger = logging.getLogger(__name__)
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
     """GET список уроков + POST создание"""
@@ -115,14 +118,19 @@ class SubscriptionToggleAPIView(APIView):
         user = request.user
         course = get_object_or_404(Course, pk=pk)
 
-        subscription = Subscription.objects.filter(user=user, course=course)
+        deleted_count, _ = Subscription.objects.filter(user=user, course=course).delete()
 
-        if subscription.exists():
-            subscription.delete()
+        if deleted_count == 1:
             is_subscribe = False
-        else:
+        elif deleted_count == 0:
             Subscription.objects.create(user=user, course=course)
             is_subscribe = True
+        else:
+            logger.warning(
+                "Подписка user=%s на course=%s: удалено %d записей вместо 0 или 1",
+                user.pk, course.pk, deleted_count,
+            )
+            is_subscribe = False
         return Response(
             {"is_subscribe": is_subscribe, "course": CourseShortSerializer(course).data}
         )
