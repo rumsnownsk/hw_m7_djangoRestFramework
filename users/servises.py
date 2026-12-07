@@ -36,10 +36,7 @@ def convert_rub_to_dollars(amount):
         except (RatesNotAvailableError, requests.exceptions.RequestException) as e:
             logger.error(f"Не удалось получить курс валют: {e}")
             return None
-        cache.set(
-            CACHE_KEY,
-            {"rate": rate, "timestamp": time.time()}
-        )
+        cache.set(CACHE_KEY, {"rate": rate, "timestamp": time.time()})
 
         logger.info(f"Курс RUB/USD (получен из интернета): {rate}")
     return int(amount * rate)
@@ -63,9 +60,7 @@ def create_stripe_price(amount, product):
     """Создаёт цену на Страйпе."""
     try:
         return stripe.Price.create(
-            currency="usd",
-            unit_amount=amount,
-            product=product.id
+            currency="usd", unit_amount=amount, product=product.id
         )
     except stripe.StripeError:
         raise APIException("Не удалось создать цену в сервисе оплаты.")
