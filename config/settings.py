@@ -31,7 +31,7 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True if os.getenv("DEBUG") == "True" else False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['lms.rumcode.ru', 'localhost', '127.0.0.1', '194.50.153.234']
 
 
 # Application definition
@@ -248,3 +248,4 @@ CELERY_BEAT_SCHEDULE = {
         # "schedule": crontab(hour=0, minute=0),  # каждый день в полночь
     },
 }
+CSRF_TRUSTED_ORIGINS = ['http://lms.rumcode.ru']
