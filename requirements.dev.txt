@@ -1,0 +1,8 @@
+black==26.10.1
+coverage==7.17.4
+ipython==9.18.1
+isort==9.0.2
+celery-types==0.26.0
+django-stubs==6.1.2
+djangorestframework-stubs==3.18.2
+types-PyYAML==6.0.12.20261103
