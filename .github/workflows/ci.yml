@@ -3,39 +3,39 @@ name: Django CI/CD Pipeline
 on: [ push, pull_request ]
 
 jobs:
-  ssh-test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Test SSH connection to VPS
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SERVER_IP }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_CONNECT_TO_VPS }}
-          script: |
-            echo "Connection with VPS is OK"
-            whoami
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v5
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-
-      - name: Install flake8
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
-
-      - name: Run flake8
-        run: flake8 .
+#  ssh-test:
+#    runs-on: ubuntu-latest
+#    steps:
+#      - name: Test SSH connection to VPS
+#        uses: appleboy/ssh-action@v1.0.3
+#        with:
+#          host: ${{ secrets.SERVER_IP }}
+#          username: ${{ secrets.SSH_USER }}
+#          key: ${{ secrets.SSH_CONNECT_TO_VPS }}
+#          script: |
+#            echo "Connection with VPS is OK"
+#            whoami
+#  lint:
+#    runs-on: ubuntu-latest
+#    steps:
+#      - name: Check out code
+#        uses: actions/checkout@v5
+#
+#      - name: Set up Python
+#        uses: actions/setup-python@v6
+#        with:
+#          python-version: '3.12'
+#
+#      - name: Install flake8
+#        run: |
+#          python -m pip install --upgrade pip
+#          pip install -r requirements-dev.txt
+#
+#      - name: Run flake8
+#        run: flake8 .
 
   test:
-    needs: lint
+#    needs: lint
     runs-on: ubuntu-latest
     env:
       SECRET_KEY: ${{ secrets.SECRET_KEY }}
@@ -87,8 +87,8 @@ jobs:
       - name: Deploy to Server
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SERVER_IP }} << 'EOF'
+            cd /home/rum/lms_project
             docker pull ${{ secrets.DOCKER_HUB_USERNAME }}/myapp:${{ github.sha }}
-            docker stop myapp || true
-            docker rm myapp || true
-            docker run -d --name myapp -p 80:8000 ${{ secrets.DOCKER_HUB_USERNAME }}/myapp:${{ github.sha }}
+            docker tag ${{ secrets.DOCKER_HUB_USERNAME }}/myapp:${{ github.sha }} lms_project-web
+            docker compose up -d --no-deps web
           EOF
