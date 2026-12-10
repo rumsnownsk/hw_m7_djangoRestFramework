@@ -6,15 +6,12 @@ import logging
 from datetime import datetime
 
 from rest_framework.exceptions import APIException
-from stripe import StripeClient
 from forex_python.converter import CurrencyRates, RatesNotAvailableError
 from django.core.cache import cache
 
 from config.settings import STRIPE_API_KEY
 
 stripe.api_key = STRIPE_API_KEY
-
-client = StripeClient(STRIPE_API_KEY)  # явный клиент
 
 logger = logging.getLogger(__name__)
 
@@ -90,3 +87,12 @@ def checkout_stripe_payment(session_id, expand=False):
         raise APIException("Не удалось соединиться с сервисом оплаты.")
     except stripe.StripeError:
         raise APIException("Сервис оплаты временно недоступен.")
+
+
+# def get_stripe_client():
+#     global _stripe_client
+#     if _stripe_client is None:
+#         if not STRIPE_API_KEY:
+#             raise ValueError("STRIPE_API_KEY не задана")
+#         _stripe_client = StripeClient(STRIPE_API_KEY)
+#     return _stripe_client
