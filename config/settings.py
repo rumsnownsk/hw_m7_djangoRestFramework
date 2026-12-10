@@ -176,6 +176,9 @@ SIMPLE_JWT = {
 
 STRIPE_API_KEY = os.getenv("STRIPE_API_KEY")
 
+LOGS_DIR = BASE_DIR / "logs"
+LOGS_DIR.mkdir(exist_ok=True)
+
 LOGGING = {
     "version": 1,  # обязательный ключ, всегда 1
     "disable_existing_loggers": False,  # не глушим логи сторонних приложений
