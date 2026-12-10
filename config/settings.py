@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 
@@ -255,3 +256,13 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 CSRF_TRUSTED_ORIGINS = ["http://lms.rumcode.ru"]
+
+SWAGGER_USE_COMPAT_RENDERERS = False
+
+if 'test' in sys.argv:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'test_db.sqlite3',
+        }
+    }

@@ -31,3 +31,10 @@ dev = [
     "ipython (>=9.18.1,<10.0.0)",
     "isort (>=9.0.2,<10.0.0)"
 ]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+filterwarnings = [
+    "ignore::DeprecationWarning:swagger_spec_validator.*",
+]
