@@ -12,7 +12,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from lms.serializer import *
+from lms.serializer import LessonSerializer, CourseSerializer
 from users.permissions import IsModer, IsOwner, NotModer
 from users.serializer import LoginSerializer
 
@@ -20,8 +20,10 @@ from .models import Course, Lesson, Subscription
 from .paginations import CustomPagination
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .serializer_short import LessonShortSerializer, CourseShortSerializer
 
 logger = logging.getLogger(__name__)
+
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
     """GET список уроков + POST создание"""
@@ -118,7 +120,9 @@ class SubscriptionToggleAPIView(APIView):
         user = request.user
         course = get_object_or_404(Course, pk=pk)
 
-        deleted_count, _ = Subscription.objects.filter(user=user, course=course).delete()
+        deleted_count, _ = Subscription.objects.filter(
+            user=user, course=course
+        ).delete()
 
         if deleted_count == 1:
             is_subscribe = False
@@ -128,7 +132,9 @@ class SubscriptionToggleAPIView(APIView):
         else:
             logger.warning(
                 "Подписка user=%s на course=%s: удалено %d записей вместо 0 или 1",
-                user.pk, course.pk, deleted_count,
+                user.pk,
+                course.pk,
+                deleted_count,
             )
             is_subscribe = False
         return Response(

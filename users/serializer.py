@@ -4,7 +4,7 @@ from rest_framework.serializers import ModelSerializer
 from datetime import datetime
 from django.utils import timezone
 
-from lms.serializer import LessonShortSerializer, SubscriptionSerializer
+from lms.serializer import LessonShortSerializer
 from lms.serializer_short import CourseShortSerializer
 from .models import Payment, User
 from .servises import convert_rub_to_dollars

@@ -2,7 +2,12 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from lms.apps import LmsConfig
-from lms.views import *
+from lms.views import (
+    CourseViewSet,
+    LessonListCreateAPIView,
+    LessonRetrieveUpdateDestroyAPIView,
+    SubscriptionToggleAPIView,
+)
 from users.views import PaymentListAPIView
 
 app_name = LmsConfig.name

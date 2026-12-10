@@ -11,7 +11,7 @@ from rest_framework.generics import (
     RetrieveAPIView,
     get_object_or_404,
 )
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from users.models import Payment, User

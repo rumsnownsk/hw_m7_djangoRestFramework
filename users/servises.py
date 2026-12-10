@@ -27,7 +27,7 @@ def convert_rub_to_dollars(amount):
     if cached is not None:
         rate = cached["rate"]
         logger.info(f"Курс RUB/USD взят из кэша: {cached['rate']} (сохранён {
-        datetime.fromtimestamp(cached['timestamp']).strftime("%H:%M:%S %d-%m-%Y")
+            datetime.fromtimestamp(cached['timestamp']).strftime("%H:%M:%S %d-%m-%Y")
         })")
     else:
         try:

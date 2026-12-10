@@ -1,4 +1,3 @@
-# lms/tasks.py
 import logging
 from datetime import timedelta
 
@@ -8,7 +7,6 @@ from django.utils import timezone
 
 from django.conf import settings
 
-from config.log_utils import custom_logger
 from config.settings import MAIL_SEND_INTERVAL, MAIL_SEND_TOLERANCE
 from lms.models import Course, Subscription
 
@@ -34,13 +32,17 @@ def send_course_update_notification(course_id):
     if delta < timedelta(seconds=MAIL_SEND_INTERVAL - MAIL_SEND_TOLERANCE):
         logger.info(
             "❌ Рассылка курса '%s (id=%s)' отменена. delta='%s'",
-            course.title, course.id, delta
+            course.title,
+            course.id,
+            delta,
         )
         return
 
-    emails = (Subscription.objects.filter(course=course).values_list('user__email', flat=True))
+    emails = Subscription.objects.filter(course=course).values_list(
+        "user__email", flat=True
+    )
     if not emails:
-        logger.info('No subscribers to notify about course %d updates', course.pk)
+        logger.info("No subscribers to notify about course %d updates", course.pk)
         return
 
     send_mail(

@@ -31,7 +31,7 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True if os.getenv("DEBUG") == "True" else False
 
-ALLOWED_HOSTS = ['lms.rumcode.ru', 'localhost', '127.0.0.1', '194.50.153.234']
+ALLOWED_HOSTS = ["lms.rumcode.ru", "localhost", "127.0.0.1", "194.50.153.234"]
 
 
 # Application definition
@@ -88,11 +88,11 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql_psycopg2",
-        "NAME": os.getenv("POSTGRES_DB"),
-        "USER": os.getenv("POSTGRES_USER"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
-        "HOST": os.getenv("DATABASE_HOST"),
-        "PORT": os.getenv("DATABASE_PORT"),
+        "NAME": os.getenv("POSTGRES_DB", "lms_materials"),
+        "USER": os.getenv("POSTGRES_USER", "postgres"),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
+        "HOST": os.getenv("DATABASE_HOST", "localhost"),
+        "PORT": os.getenv("DATABASE_PORT", "5432"),
     }
 }
 
@@ -218,15 +218,17 @@ LOGGING = {
 }
 REDIS_HOST = os.getenv("REDIS_HOST", "redis")
 REDIS_PORT = os.getenv("REDIS_PORT", "6379")
-REDIS_DB_CELERY = os.getenv("REDIS_DB_CELERY", "0")      # база для очереди
-REDIS_DB_RESULTS = os.getenv("REDIS_DB_RESULTS", "1")    # база для результатов
-REDIS_DB_CACHE = os.getenv("REDIS_DB_CACHE", "2")    # база для кэша
+REDIS_DB_CELERY = os.getenv("REDIS_DB_CELERY", "0")  # база для очереди
+REDIS_DB_RESULTS = os.getenv("REDIS_DB_RESULTS", "1")  # база для результатов
+REDIS_DB_CACHE = os.getenv("REDIS_DB_CACHE", "2")  # база для кэша
 
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB_CACHE}",
-        "TIMEOUT": os.getenv("CACHE_TIMEOUT", 60 * 30),  # 30 минут — дефолт для всех записей
+        "TIMEOUT": os.getenv(
+            "CACHE_TIMEOUT", 60 * 30
+        ),  # 30 минут — дефолт для всех записей
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
         },
@@ -235,8 +237,12 @@ CACHES = {
 
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_TRACK_STARTED = True
-MAIL_SEND_INTERVAL = int(os.getenv("MAIL_SEND_INTERVAL", 60 * 60 * 4)) # задержка перед отправкой, сек
-MAIL_SEND_TOLERANCE = 0  # запас на сдвиг между записью updated_at и стартом таймера воркера
+MAIL_SEND_INTERVAL = int(
+    os.getenv("MAIL_SEND_INTERVAL", 60 * 60 * 4)
+)  # задержка перед отправкой, сек
+MAIL_SEND_TOLERANCE = (
+    0  # запас на сдвиг между записью updated_at и стартом таймера воркера
+)
 
 CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB_CELERY}"
 CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB_RESULTS}"
@@ -248,4 +254,4 @@ CELERY_BEAT_SCHEDULE = {
         # "schedule": crontab(hour=0, minute=0),  # каждый день в полночь
     },
 }
-CSRF_TRUSTED_ORIGINS = ['http://lms.rumcode.ru']
+CSRF_TRUSTED_ORIGINS = ["http://lms.rumcode.ru"]
