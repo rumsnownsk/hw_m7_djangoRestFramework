@@ -90,6 +90,10 @@ jobs:
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SERVER_IP }} << 'EOF'
             cd /home/rum/lms
+            
+            git fetch origin main
+            git reset --hard origin/main
+          
             docker pull ${{ secrets.DOCKER_HUB_USERNAME }}/lms:${{ github.sha }}
             docker tag ${{ secrets.DOCKER_HUB_USERNAME }}/lms:${{ github.sha }} lms-web
                     
@@ -105,4 +109,5 @@ jobs:
             docker image prune -a -f
             docker builder prune -f
             docker system df
+            df -h
           EOF
