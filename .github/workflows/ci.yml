@@ -71,10 +71,10 @@ jobs:
         run: echo ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }} | docker login -u ${{ secrets.DOCKER_HUB_USERNAME }} --password-stdin
 
       - name: Build Docker image
-        run: docker build -t ${{ secrets.DOCKER_HUB_USERNAME }}/myapp:${{ github.sha }} .
+        run: docker build -t ${{ secrets.DOCKER_HUB_USERNAME }}/lms:${{ github.sha }} .
 
       - name: Push Docker image to Docker Hub
-        run: docker push ${{ secrets.DOCKER_HUB_USERNAME }}/myapp:${{ github.sha }}
+        run: docker push ${{ secrets.DOCKER_HUB_USERNAME }}/lms:${{ github.sha }}
 
   deploy:
     needs: build
@@ -89,11 +89,20 @@ jobs:
       - name: Deploy to Server
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SERVER_IP }} << 'EOF'
-            cd /home/rum/lms_project
-            docker pull ${{ secrets.DOCKER_HUB_USERNAME }}/myapp:${{ github.sha }}
-            docker tag ${{ secrets.DOCKER_HUB_USERNAME }}/myapp:${{ github.sha }} lms_project-web
-            docker compose up -d --no-deps web
-            
-            docker rmi ${{ secrets.DOCKER_HUB_USERNAME }}/myapp:${{ github.sha }} || true
-            docker image prune -f
+            cd /home/rum/lms
+            docker pull ${{ secrets.DOCKER_HUB_USERNAME }}/lms:${{ github.sha }}
+            docker tag ${{ secrets.DOCKER_HUB_USERNAME }}/lms:${{ github.sha }} lms-web
+                    
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml build nginx
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --wait
+          EOF
+
+      - name: Cleanup old images
+        if: always()
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SERVER_IP }} << 'EOF'
+            docker container prune -f
+            docker image prune -a -f
+            docker builder prune -f
+            docker system df
           EOF
