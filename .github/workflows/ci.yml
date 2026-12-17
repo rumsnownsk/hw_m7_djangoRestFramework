@@ -1,6 +1,9 @@
 name: Django CI/CD Pipeline
 
-on: [ push, pull_request ]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 jobs:
   ssh-test:
@@ -76,6 +79,12 @@ jobs:
       - name: Push Docker image to Docker Hub
         run: docker push ${{ secrets.DOCKER_HUB_USERNAME }}/lms:${{ github.sha }}
 
+      - name: Build and push nginx image
+        run: |
+          docker build -t ${{ secrets.DOCKER_HUB_USERNAME }}/lms-nginx:${{ github.sha }} ./nginx
+          docker push ${{ secrets.DOCKER_HUB_USERNAME }}/lms-nginx:${{ github.sha }}
+
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -96,8 +105,10 @@ jobs:
           
             docker pull ${{ secrets.DOCKER_HUB_USERNAME }}/lms:${{ github.sha }}
             docker tag ${{ secrets.DOCKER_HUB_USERNAME }}/lms:${{ github.sha }} lms-web
-                    
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml build nginx
+            
+            docker pull ${{ secrets.DOCKER_HUB_USERNAME }}/lms-nginx:${{ github.sha }}
+            docker tag ${{ secrets.DOCKER_HUB_USERNAME }}/lms-nginx:${{ github.sha }} lms-nginx
+                   
             docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --wait
           EOF
 

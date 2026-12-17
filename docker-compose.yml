@@ -22,6 +22,7 @@ services:
       - "8000:8000"
 
   nginx:
+    image: lms-nginx
     build:
       context: ./nginx
     volumes:
