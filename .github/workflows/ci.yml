@@ -35,7 +35,9 @@ jobs:
         run: flake8 .
 
   test:
-    needs: lint
+    needs:
+      - lint
+      - ssh-test
     runs-on: ubuntu-latest
     env:
       SECRET_KEY: ${{ secrets.SECRET_KEY }}

@@ -92,6 +92,7 @@ DATABASES = {
         "NAME": os.getenv("POSTGRES_DB", "lms_materials"),
         "USER": os.getenv("POSTGRES_USER", "postgres"),
         "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
+        # "HOST": os.getenv("DATABASE_HOST", "localhost"),
         "HOST": os.getenv("DATABASE_HOST", "localhost"),
         "PORT": os.getenv("DATABASE_PORT", "5432"),
     }

@@ -1,0 +1,20 @@
+services:
+  web:
+    command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000"
+    ports: !override []
+
+  nginx:
+    networks:
+      - default
+      - traefik-net
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.lms.rule=Host(`lms.rumcode.ru`)
+      - traefik.http.routers.lms.entrypoints=websecure
+      - traefik.http.routers.lms.tls.certresolver=le
+      - traefik.http.services.lms.loadbalancer.server.port=80
+      - traefik.docker.network=traefik-net
+
+networks:
+  traefik-net:
+    external: true
