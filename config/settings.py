@@ -259,7 +259,9 @@ CELERY_BEAT_SCHEDULE = {
         # "schedule": crontab(hour=0, minute=0),  # каждый день в полночь
     },
 }
-CSRF_TRUSTED_ORIGINS = ["http://lms.rumcode.ru"]
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_TRUSTED_ORIGINS = ["https://lms.rumcode.ru"]
 
 SWAGGER_USE_COMPAT_RENDERERS = False
 
