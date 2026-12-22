@@ -23,7 +23,7 @@ host = os.environ.get("DATABASE_HOST", "postgres-shared")
 port = os.environ.get("DATABASE_PORT", "5432")
 superuser = os.environ.get("POSTGRES_USER", "postgres")
 password = os.environ["POSTGRES_PASSWORD"]
-dbname = os.environ.get("DATABASE_NAME", "lms")
+dbname = os.environ.get("POSTGRES_DB", "lms")
 sql_path = os.environ.get("LMS_SQL", "/app/lms.sql")
 
 def connect(target):
