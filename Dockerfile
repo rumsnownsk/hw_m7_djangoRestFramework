@@ -15,10 +15,14 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN mkdir -p /app/staticfiles && chmod -R 755 /app/staticfiles
-RUN mkdir -p /app/static && chmod -R 755 /app/static
-RUN mkdir -p /app/logs && chmod -R 755 /app/logs
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+ENTRYPOINT ["bash", "/app/entrypoint.sh"]
+
+
+RUN mkdir -p /app/staticfiles /app/static /app/logs  \
+    && chmod -R 755 /app/staticfiles /app/static /app/logs
 
 EXPOSE 8000
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--threads", "2", "--timeout", "120", "--max-requests", "500", "--max-requests-jitter", "50"]

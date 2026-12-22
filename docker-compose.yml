@@ -5,21 +5,25 @@ services:
     env_file:
       - ./.env
     environment:
-      DATABASE_HOST: db
+      DATABASE_HOST: postgres-shared
       REDIS_HOST: redis
+      ROLE: web
+      LMS_SQL: /app/lms.sql
     volumes:
       - static_volume:/app/staticfiles
       - media_volume:/app/media
       - logs_volume:/app/logs
+      - ./lms.sql:/app/lms.sql:ro
+
     depends_on:
-      db:
-        condition: service_healthy
       redis:
         condition: service_started
     restart: unless-stopped
     command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
     ports:
       - "8000:8000"
+    networks:
+      - shared-net
 
   nginx:
     image: lms-nginx
@@ -33,19 +37,8 @@ services:
     depends_on:
       - web
     restart: unless-stopped
-
-  db:
-    image: postgres:16
-    env_file:
-      - ./.env
-    volumes:
-      - pg_data:/var/lib/postgresql/data
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
+    networks:
+      - shared-net
 
   redis:
     image: redis:7
@@ -53,48 +46,57 @@ services:
       - 6379
     volumes:
       - redis_data:/data
-
     restart: unless-stopped
+    networks:
+      - shared-net
 
   celery:
     build: .
     command: celery -A config worker -l info
     volumes:
-      - .:/app
       - ./logs:/app/logs
     env_file:
       - ./.env
     environment:
-      DATABASE_HOST: db
+      DATABASE_HOST: postgres-shared
       REDIS_HOST: redis
+      ROLE: celery
     depends_on:
-      db:
-        condition: service_healthy
       redis:
         condition: service_started
     restart: unless-stopped
+    networks:
+      - shared-net
 
   celery-beat:
     build: .
     command: celery -A config beat -l info
     volumes:
-      - .:/app
       - ./logs:/app/logs
     env_file:
       - ./.env
     environment:
-      DATABASE_HOST: db
+      DATABASE_HOST: postgres-shared
       REDIS_HOST: redis
+      ROLE: celery
     depends_on:
       redis:
         condition: service_started
+      web:
+        condition: service_started
     restart: unless-stopped
+    networks:
+      - shared-net
 
 volumes:
-  pg_data:
   static_volume:
   redis_data:
   media_volume:
   logs_volume:
+
+networks:
+  shared-net:
+    external: true
+    name: shared-net
 
 
