@@ -14,7 +14,6 @@ services:
       - media_volume:/app/media
       - logs_volume:/app/logs
       - ./lms.sql:/app/lms.sql:ro
-
     depends_on:
       redis:
         condition: service_started

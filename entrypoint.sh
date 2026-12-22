@@ -26,9 +26,12 @@ password = os.environ["POSTGRES_PASSWORD"]
 dbname = os.environ.get("DATABASE_NAME", "lms")
 sql_path = os.environ.get("LMS_SQL", "/app/lms.sql")
 
-conn = psycopg.connect(
-    dbname="postgres", user=superuser, password=password, host=host, port=port,
-)
+def connect(target):
+    return psycopg.connect(
+        dbname=target, user=superuser, password=password, host=host, port=port,
+    )
+
+conn = connect("postgres")
 conn.autocommit = True
 cur = conn.cursor()
 
@@ -39,15 +42,19 @@ if not cur.fetchone():
     print(f"База {dbname} создана")
 else:
     print(f"База {dbname} уже существует")
+conn.close()
 
-# 2. Если база пустая — заливаем дамп, если он есть
+# 2. Подключаемся К САМОЙ базе и проверяем её пустоту
+conn = connect(dbname)
+conn.autocommit = True
+cur = conn.cursor()
+
 cur.execute(
     "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'"
 )
 tables = cur.fetchone()[0]
 
 if tables == 0:
-    sql_path = os.environ.get("LMS_SQL", "/app/lms.sql")
     if os.path.isfile(sql_path):
         print(f"База пустая, применяю {sql_path}")
         with open(sql_path) as f:
