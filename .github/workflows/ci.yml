@@ -116,7 +116,7 @@ jobs:
         if: always()
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SERVER_IP }} << 'EOF'
-            docker builder prune -f
+            docker builder prune -f -a
             docker system df
             df -h
           EOF

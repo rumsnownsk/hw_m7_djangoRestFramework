@@ -22,7 +22,12 @@ services:
     ports:
       - "8000:8000"
     networks:
-      - shared-net
+      default:
+        aliases:
+          - lms-web
+      shared-net:
+        aliases:
+          - lms-web
 
   nginx:
     image: lms-nginx
